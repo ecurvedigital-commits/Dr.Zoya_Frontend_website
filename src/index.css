@@ -1,0 +1,508 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Clinical Aesthetic Design System for Dr. Zoya Clinic */
+:root {
+  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  --gold-primary: #C5A059;
+  --gold-light: #E8D39E;
+  --gold-dark: #9A7736;
+  --gold-subtle: rgba(197, 160, 89, 0.12);
+  --gold-gradient: linear-gradient(135deg, #DFBE7B 0%, #C5A059 50%, #9F7B39 100%);
+  
+  --obsidian: #090D14;
+  --charcoal: #121824;
+  --navy-dark: #0A111C;
+  --emerald-deep: #0C2822;
+  --emerald-accent: #195247;
+  
+  --sand: #FAF8F5;
+  --sand-card: #FFFFFF;
+  --sand-muted: #F1ECE5;
+  --border-subtle: #E8E2D9;
+  
+  --text-main: #1C2430;
+  --text-muted: #576579;
+  --text-light: #94A3B8;
+
+  --shadow-subtle: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 0 1px rgba(15, 23, 42, 0.1);
+  --shadow-elevated: 0 20px 40px -10px rgba(197, 160, 89, 0.15), 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  color: var(--text-main);
+  background-color: var(--sand);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typography Utilities */
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.gold-gradient-text {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-gradient-bg {
+  background: var(--gold-gradient);
+}
+
+/* Glassmorphism & Cards */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.glass-dark {
+  background: rgba(14, 21, 32, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(197, 160, 89, 0.2);
+}
+
+.gold-border-glow {
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  box-shadow: 0 0 15px rgba(197, 160, 89, 0.1);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F1ECE5;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4AF37;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9A7736;
+}
+
+/* Keyframe Animations */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(197, 160, 89, 0);
+  }
+}
+
+.pulse-gold {
+  animation: pulseGlow 2.5s infinite;
+}
+
+@keyframes scanLine {
+  0% {
+    top: 5%;
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    top: 92%;
+    opacity: 0.8;
+  }
+}
+
+.animate-scan {
+  animation: scanLine 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float {
+  animation: floatGentle 4s ease-in-out infinite;
+}
+
+/* Button & Interactive styles */
+.btn-gold {
+  background: var(--gold-gradient);
+  color: #090D14;
+  font-weight: 700;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(197, 160, 89, 0.45);
+}
+
+.btn-obsidian {
+  background: var(--obsidian);
+  color: #FAF8F5;
+  transition: all 0.25s ease;
+  border-radius: 9999px;
+  border: 1px solid rgba(197, 160, 89, 0.4);
+}
+
+.btn-obsidian:hover {
+  background: #1E293B;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid rgba(197, 160, 89, 0.5);
+  transition: all 0.25s ease;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.btn-outline:hover {
+  background: #F5EFE6;
+  border-color: #C5A059;
+  transform: translateY(-1px);
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.375rem 0.875rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-pill-active {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+  border: 1px solid #0F172A !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+}
+
+.btn-pill-inactive {
+  background: #FFFFFF !important;
+  color: #475569 !important;
+  border: 1px solid #E2D9CE !important;
+}
+
+.btn-pill-inactive:hover {
+  background: #FAF8F5 !important;
+  color: #0F172A !important;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1px solid #E2D9CE;
+  color: #0F172A;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-icon:hover {
+  background: #FAF8F5;
+  transform: scale(1.05);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Modal animation */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-enter {
+  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Utility for standardized global container (consistent responsive padding and wider desktop reach) */
+.clinic-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1rem; /* 16px mobile */
+}
+
+@media (min-width: 640px) {
+  .clinic-container {
+    padding-inline: 1.5rem; /* 24px tablet */
+  }
+}
+
+@media (min-width: 1024px) {
+  .clinic-container {
+    padding-inline: 2rem; /* 32px desktop */
+  }
+}
+
+@media (min-width: 1440px) {
+  .clinic-container {
+    max-width: 1480px;
+    padding-inline: 2.25rem; /* 36px large desktop */
+  }
+}
+
+@media (min-width: 1700px) {
+  .clinic-container {
+    max-width: 1540px;
+    padding-inline: 2.5rem; /* 40px ultrawide desktop */
+  }
+}
+
+/* 3D and Animated Clinical Hero Effects */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-0.5deg);
+  }
+}
+
+@keyframes laserScan {
+  0% {
+    top: 5%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 95%;
+    opacity: 0;
+  }
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.05);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 5s ease-in-out infinite;
+}
+
+.animate-laser-scan {
+  animation: laserScan 3.5s ease-in-out infinite;
+}
+
+.animate-orbit-spin {
+  animation: orbitSpin 30s linear infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Admin Panel Clinical CRM / ERP Design System
+   ========================================================================== */
+
+.font-serif-heading {
+  font-family: var(--font-serif);
+}
+
+.btn-gold-primary {
+  background: linear-gradient(135deg, #DFBE7B 0%, #C5A059 50%, #9F7B39 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
+  transition: all 0.2s ease-in-out;
+}
+.btn-gold-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(197, 160, 89, 0.4);
+}
+.btn-gold-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary-dark {
+  background-color: #090D14;
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease-in-out;
+}
+.btn-secondary-dark:hover {
+  background-color: #121824;
+  transform: translateY(-1px);
+}
+
+/* Admin Table Design */
+.clinic-table-container {
+  background: #FFFFFF;
+  border: 1px solid #E8E2D9;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.clinic-table th {
+  background: #090D14;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  padding: 0.875rem 1rem;
+}
+
+.clinic-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #F1ECE5;
+}
+
+.clinic-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.clinic-table tbody tr:hover {
+  background-color: #FAF8F5;
+}
+
+/* Admin Modals & Drawers Animations */
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+
+/* Case Transformation Cross-fade */
+@keyframes caseFadeIn {
+  from {
+    opacity: 0.25;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-case-fade {
+  animation: caseFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
