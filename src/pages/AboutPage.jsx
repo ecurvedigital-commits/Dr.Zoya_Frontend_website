@@ -162,7 +162,7 @@ export const AboutPage = () => {
             </div>
             <h3 className="font-serif text-xl font-bold text-[#0F172A]">Muzaffarnagar Centre (Uttar Pradesh)</h3>
             <p className="text-xs text-[#576579] leading-relaxed">
-              Conveniently located in Civil Lines, our Muzaffarnagar clinic provides full-spectrum general dentistry, clear aligners, and clinical dermatology.
+              Conveniently located on Bhopa Road, New Mandi, our Muzaffarnagar clinic provides full-spectrum general dentistry, clear aligners, and clinical dermatology.
             </p>
             <div className="text-xs text-gray-700 pt-2 flex items-center space-x-2">
               <MapPin className="w-4 h-4 text-[#C5A059]" />

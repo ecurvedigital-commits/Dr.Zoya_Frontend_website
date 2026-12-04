@@ -93,8 +93,9 @@ export const SEO = ({
         },
         {
           '@type': 'PostalAddress',
-          streetAddress: 'Civil Lines',
+          streetAddress: 'Bhopa Rd, Gher Khatti, New Mandi',
           addressLocality: 'Muzaffarnagar',
+          postalCode: '251001',
           addressRegion: 'Uttar Pradesh',
           addressCountry: 'IN'
         }

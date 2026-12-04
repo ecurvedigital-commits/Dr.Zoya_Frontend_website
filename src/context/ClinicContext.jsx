@@ -84,6 +84,9 @@ export const ClinicProvider = ({ children }) => {
           if (!parsed.gallery || parsed.gallery.length < 20) {
             parsed.gallery = initialClinicData.gallery;
           }
+          if (parsed.profile) {
+            parsed.profile.contact = { ...initialClinicData.profile.contact };
+          }
           if (parsed.gallery) {
             const s1 = parsed.gallery.find(g => g.id === 'gal-suite-1');
             if (s1) s1.image = '/images/clinic_suite_chair.jpg';
@@ -228,17 +231,8 @@ export const ClinicProvider = ({ children }) => {
           instagramHandle: settings.instagramHandle || '@dnaclinicindia',
           certifications: settings.certifications || [],
           whyChooseUs: settings.whyChooseUs || [],
-          contact: {
-            phone: settings.phone,
-            altPhone: settings.altPhone || settings.phone,
-            whatsapp: settings.whatsapp,
-            email: settings.email,
-            address: settings.address,
-            dehradunAddress: settings.dehradunAddress || '',
-            muzaffarnagarAddress: settings.muzaffarnagarAddress || '',
-            timings: settings.timings,
-            emergencyHelpline: settings.phone,
-          },
+          // Contact details are static (from defaultClinicData) so backend values never override them
+          contact: { ...initialClinicData.profile.contact },
           team: finalCleanTeam,
         };
 

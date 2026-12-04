@@ -24,9 +24,9 @@ export const initialClinicData = {
       altPhone: "+91 63953 77355",
       whatsapp: "+916395377355",
       email: "dnadentalclinic3@gmail.com",
-      address: "Dehradun & Muzaffarnagar Clinics, Uttarakhand & Uttar Pradesh, India",
+      address: "Bhopa Rd, Gher Khatti, New Mandi, Muzaffarnagar, Uttar Pradesh 251001",
       dehradunAddress: "DNA Clinic, Rajpur Road / Ballupur Chowk, Dehradun, Uttarakhand",
-      muzaffarnagarAddress: "DNA Dental & Aesthetic Clinic, Civil Lines, Muzaffarnagar, Uttar Pradesh",
+      muzaffarnagarAddress: "DNA Dental & Aesthetic Clinic, Bhopa Rd, Gher Khatti, New Mandi, Muzaffarnagar, Uttar Pradesh 251001",
       timings: "Mon - Sat: 10:00 AM - 08:00 PM | Sunday: By Exclusive Appointment",
       emergencyHelpline: "+91 63953 77355"
     },
