@@ -25,18 +25,12 @@ export const Footer = () => {
           
           {/* Brand & Doctor Bio */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-[#C5A059] p-1 flex items-center justify-center overflow-hidden">
-                <img src="/images/dna_logo.png" alt="DNA Clinic Logo" className="w-full h-full object-contain" />
-              </div>
-              <div>
-                <span className="font-serif text-xl font-bold tracking-wide text-white block">
-                  DNA CLINIC INDIA
-                </span>
-                <span className="text-[10px] tracking-widest uppercase text-[#C5A059] font-medium block">
-                  Dr. Zoya Aesthetic & Smile Studio
-                </span>
-              </div>
+            <div className="inline-flex items-center rounded-2xl bg-white border border-[#C5A059]/70 px-3.5 py-2 shadow-sm">
+              <img
+                src="/images/dna_logo.jpg"
+                alt="DNA Skin & Dental Clinic"
+                className="h-12 sm:h-14 w-auto max-w-[230px] object-contain"
+              />
             </div>
 
             <p className="text-xs text-gray-400 leading-relaxed pr-4">

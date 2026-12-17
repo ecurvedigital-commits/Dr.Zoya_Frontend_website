@@ -81,7 +81,7 @@ export const SEO = ({
       url: SITE_URL,
       telephone: '+91 63953 77355',
       email: 'dnadentalclinic3@gmail.com',
-      image: `${SITE_URL}/images/dna_logo.webp`,
+      image: `${SITE_URL}/images/dna_logo.jpg`,
       sameAs: ['https://www.instagram.com/dnaclinicindia/'],
       address: [
         {

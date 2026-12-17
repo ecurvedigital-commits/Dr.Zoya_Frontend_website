@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
 import { 
   Calendar, 
@@ -11,14 +11,17 @@ import {
   MessageCircle,
   Phone,
   User,
-  Mail
+  Mail,
+  MapPin
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { submitBookingLead } from '../services/api';
+import { DEFAULT_CLINIC_BRANCHES, fetchBookingBranches, submitBookingLead } from '../services/api';
 
 export const BookPage = () => {
   const { clinicData, addAppointment, showToast } = useClinic();
 
+  const [branches, setBranches] = useState(DEFAULT_CLINIC_BRANCHES);
+  const [selectedBranchKey, setSelectedBranchKey] = useState(DEFAULT_CLINIC_BRANCHES[0].code);
   const [selectedTreatment, setSelectedTreatment] = useState(clinicData.treatments[0] || null);
   const [selectedSlot, setSelectedSlot] = useState('11:00 AM');
   const [feeTier, setFeeTier] = useState(500);
@@ -26,6 +29,7 @@ export const BookPage = () => {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const [selectedDate, setSelectedDate] = useState(tomorrow.toISOString().split('T')[0]);
+  const minTodayStr = new Date().toISOString().split('T')[0];
 
   const [patientForm, setPatientForm] = useState({
     fullName: '',
@@ -37,6 +41,23 @@ export const BookPage = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetchBookingBranches().then((list) => {
+      if (!active || !list?.length) return;
+      setBranches(list);
+      setSelectedBranchKey((prev) => {
+        const hit = list.find((b) => (b.id || b.code) === prev || b.code === prev);
+        return hit ? hit.id || hit.code : list[0].id || list[0].code;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedBranch = branches.find((b) => (b.id || b.code) === selectedBranchKey || b.code === selectedBranchKey) || branches[0];
 
   const slots = ['10:30 AM', '11:45 AM', '02:00 PM', '03:30 PM', '05:00 PM', '06:30 PM'];
 
@@ -71,6 +92,9 @@ export const BookPage = () => {
       patientName: patientForm.fullName.trim(),
       phone: patientForm.phone.trim(),
       email: patientForm.email?.trim() || '',
+      branchId: selectedBranch?.id || undefined,
+      branchCode: selectedBranch?.code || undefined,
+      city: selectedBranch?.city || undefined,
       treatment: selectedTreatment?.title || 'Aesthetic Assessment',
       treatmentName: selectedTreatment?.title || 'Aesthetic Assessment',
       category: selectedTreatment?.category || 'General',
@@ -84,13 +108,14 @@ export const BookPage = () => {
 
     try {
       const res = await submitBookingLead(payload);
-      const serverId = res?.appointmentId || `APT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const serverId = res?.appointmentId || res?.appointment?.appointmentNumber || `APT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const record = addAppointment({
         id: serverId,
         patientName: patientForm.fullName.trim(),
         phone: patientForm.phone.trim(),
         email: patientForm.email?.trim() || 'N/A',
+        branchName: res?.branch?.name || selectedBranch?.name || 'DNA Clinic',
         treatment: selectedTreatment?.title || 'Aesthetic Assessment',
         category: selectedTreatment?.category || 'General',
         date: selectedDate,
@@ -99,7 +124,7 @@ export const BookPage = () => {
         paymentStatus: 'Pay at Clinic (Due on Arrival)',
         leadSource: 'Full Page Booking Portal',
         notes: payload.notes,
-        status: 'Request Submitted'
+        status: 'Pending Confirmation'
       });
 
       setConfirmedBooking(record);
@@ -162,12 +187,16 @@ export const BookPage = () => {
 
             <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-gray-200 text-left text-xs space-y-2">
               <div className="flex justify-between">
+                <span className="text-gray-500">Clinic Branch:</span>
+                <span className="font-semibold text-[#0F172A]">{confirmedBooking.branchName}</span>
+              </div>
+              <div className="flex justify-between">
                 <span className="text-gray-500">Treatment:</span>
                 <span className="font-semibold text-[#0F172A]">{confirmedBooking.treatment}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Slot Reserved:</span>
-                <span className="font-semibold text-emerald-700">{confirmedBooking.date} at {confirmedBooking.timeSlot}</span>
+                <span className="text-gray-500">Requested Slot:</span>
+                <span className="font-semibold text-amber-700">{confirmedBooking.date} at {confirmedBooking.timeSlot} (Pending Clinic Confirmation)</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Fee Status:</span>
@@ -201,6 +230,26 @@ export const BookPage = () => {
           /* Main Multi-Step Form */
           <form onSubmit={handleConfirm} className="bg-white p-6 sm:p-10 rounded-3xl border border-[#E8E2D9] shadow-subtle space-y-8 text-left">
             
+            {/* Clinic Branch Selector */}
+            <div className="space-y-2">
+              <label htmlFor="book-branch" className="block text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center space-x-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
+                <span>Select Clinic Centre / City *</span>
+              </label>
+              <select
+                id="book-branch"
+                value={selectedBranchKey}
+                onChange={(e) => setSelectedBranchKey(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs font-semibold text-[#0F172A] bg-white focus:ring-1 focus:ring-[#C5A059] focus:outline-none"
+              >
+                {branches.map((b) => (
+                  <option key={b.id || b.code} value={b.id || b.code}>
+                    {b.city ? `${b.city} — ` : ''}{b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* 1. Select Treatment */}
             <div className="space-y-3">
               <label className="block text-xs font-bold text-gray-800 uppercase tracking-wider">
@@ -243,7 +292,7 @@ export const BookPage = () => {
                 <div className="sm:col-span-1">
                   <input
                     type="date"
-                    min={tomorrow.toISOString().split('T')[0]}
+                    min={minTodayStr}
                     value={selectedDate}
                     onChange={e => setSelectedDate(e.target.value)}
                     className="w-full px-3.5 py-2.5 border rounded-xl text-xs focus:ring-1 focus:ring-[#C5A059]"

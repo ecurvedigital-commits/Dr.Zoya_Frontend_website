@@ -329,7 +329,7 @@ export const HomePage = () => {
             <div className="lg:col-span-7 text-left space-y-4 xl:space-y-5">
               {/* Clinic Badge */}
               <div className="inline-flex items-center space-x-2 bg-white/95 border border-[#C5A059]/50 px-3.5 py-1.5 rounded-full shadow-xs">
-                <img src="/images/dna_logo.webp" alt="DNA Clinic" width="16" height="16" className="w-4 h-4 object-contain" />
+                <img src="/images/dna_logo_crop.png" alt="DNA Clinic" width="16" height="16" className="w-4 h-4 object-contain" />
                 <span className="text-xs font-bold text-[#0F172A]">
                   DNA Clinics • Dehradun & Muzaffarnagar
                 </span>

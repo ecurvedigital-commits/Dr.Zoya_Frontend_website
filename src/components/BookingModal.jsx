@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useClinic } from '../context/ClinicContext';
-import { submitBookingLead } from '../services/api';
+import { DEFAULT_CLINIC_BRANCHES, fetchBookingBranches, submitBookingLead } from '../services/api';
 import { 
   X, 
   Check, 
@@ -10,6 +10,7 @@ import {
   User, 
   Phone, 
   Mail, 
+  MapPin,
   ShieldCheck, 
   Sparkles,
   ChevronRight,
@@ -29,6 +30,8 @@ export const BookingModal = () => {
   } = useClinic();
 
   const [step, setStep] = useState(1);
+  const [branches, setBranches] = useState(DEFAULT_CLINIC_BRANCHES);
+  const [selectedBranchKey, setSelectedBranchKey] = useState(DEFAULT_CLINIC_BRANCHES[0].code);
   const [selectedTreatment, setSelectedTreatment] = useState(null);
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedSlot, setSelectedSlot] = useState('');
@@ -52,10 +55,28 @@ export const BookingModal = () => {
     { id: '07:00 PM', period: 'Evening' },
   ];
 
-  // Set default minimum date (tomorrow)
+  // Set default minimum date (today) and tomorrow default
+  const minDateStr = new Date().toISOString().split('T')[0];
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const minDateStr = tomorrow.toISOString().split('T')[0];
+  const defaultDateStr = tomorrow.toISOString().split('T')[0];
+
+  useEffect(() => {
+    let active = true;
+    fetchBookingBranches().then((list) => {
+      if (!active || !list?.length) return;
+      setBranches(list);
+      setSelectedBranchKey((prev) => {
+        const hit = list.find((b) => (b.id || b.code) === prev || b.code === prev);
+        return hit ? hit.id || hit.code : list[0].id || list[0].code;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedBranch = branches.find((b) => (b.id || b.code) === selectedBranchKey || b.code === selectedBranchKey) || branches[0];
 
   useEffect(() => {
     if (bookingModalOpen) {
@@ -68,7 +89,7 @@ export const BookingModal = () => {
         setSelectedTreatment(clinicData.treatments[0]);
       }
       if (!selectedDate) {
-        setSelectedDate(minDateStr);
+        setSelectedDate(defaultDateStr);
       }
       if (!selectedSlot) {
         setSelectedSlot('12:15 PM');
@@ -140,6 +161,9 @@ export const BookingModal = () => {
       patientName: formData.fullName,
       phone: formData.phone,
       email: formData.email || '',
+      branchId: selectedBranch?.id || undefined,
+      branchCode: selectedBranch?.code || undefined,
+      city: selectedBranch?.city || undefined,
       treatment: selectedTreatment?.title || 'General Aesthetic Consultation',
       treatmentName: selectedTreatment?.title || 'General Aesthetic Consultation',
       category: selectedTreatment?.category || 'General',
@@ -153,13 +177,14 @@ export const BookingModal = () => {
 
     try {
       const res = await submitBookingLead(payload);
-      const serverId = res?.appointmentId || `APT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const serverId = res?.appointmentId || res?.appointment?.appointmentNumber || `APT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const createdRecord = addAppointment({
         id: serverId,
         patientName: formData.fullName,
         phone: formData.phone,
         email: formData.email || 'N/A',
+        branchName: res?.branch?.name || selectedBranch?.name || 'DNA Clinic',
         treatment: selectedTreatment?.title || 'General Aesthetic Consultation',
         category: selectedTreatment?.category || 'General',
         date: selectedDate,
@@ -168,7 +193,7 @@ export const BookingModal = () => {
         paymentStatus: 'Pay at Clinic (Due on Arrival)',
         leadSource: 'Website Booking Portal',
         notes: payload.notes,
-        status: 'Request Submitted'
+        status: 'Pending Confirmation'
       });
 
       setBookingSuccess(createdRecord);
@@ -326,14 +351,32 @@ export const BookingModal = () => {
             </div>
           )}
 
-          {/* STEP 2: Date & Slot Picker */}
+          {/* STEP 2: Branch, Date & Slot Picker */}
           {step === 2 && !bookingSuccess && (
             <div className="space-y-5">
               <div>
-                <h4 className="text-base font-semibold text-[#0F172A]">Select Consultation Date & Time</h4>
+                <h4 className="text-base font-semibold text-[#0F172A]">Select Clinic Centre, Date &amp; Time</h4>
                 <p className="text-xs text-[#64748B]">
                   Selected: <strong className="text-[#0F172A]">{selectedTreatment?.title}</strong>
                 </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-2 flex items-center space-x-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <span>Clinic Centre / City</span>
+                </label>
+                <select
+                  value={selectedBranchKey}
+                  onChange={(e) => setSelectedBranchKey(e.target.value)}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C5A059] bg-white"
+                >
+                  {branches.map((b) => (
+                    <option key={b.id || b.code} value={b.id || b.code}>
+                      {b.city ? `${b.city} — ` : ''}{b.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -512,6 +555,10 @@ export const BookingModal = () => {
                   <span className="font-semibold text-[#0F172A]">{formData.fullName} ({formData.phone})</span>
                 </div>
                 <div className="flex justify-between">
+                  <span className="text-gray-500">Clinic Branch:</span>
+                  <span className="font-semibold text-[#0F172A]">{selectedBranch?.name}</span>
+                </div>
+                <div className="flex justify-between">
                   <span className="text-gray-500">Procedure:</span>
                   <span className="font-semibold text-[#0F172A]">{selectedTreatment?.title}</span>
                 </div>
@@ -638,12 +685,16 @@ export const BookingModal = () => {
                   <span className="font-mono font-bold text-[#0F172A]">{bookingSuccess.id}</span>
                 </div>
                 <div className="flex justify-between">
+                  <span className="text-gray-500">Clinic Branch:</span>
+                  <span className="font-medium text-[#0F172A]">{bookingSuccess.branchName}</span>
+                </div>
+                <div className="flex justify-between">
                   <span className="text-gray-500">Consultation For:</span>
                   <span className="font-medium text-[#0F172A]">{bookingSuccess.treatment}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Reserved Slot:</span>
-                  <span className="font-semibold text-emerald-700">{bookingSuccess.date} • {bookingSuccess.timeSlot}</span>
+                  <span className="text-gray-500">Requested Slot:</span>
+                  <span className="font-semibold text-amber-700">{bookingSuccess.date} • {bookingSuccess.timeSlot} (Pending Confirmation)</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Payment Status:</span>

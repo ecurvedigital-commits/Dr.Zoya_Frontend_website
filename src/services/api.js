@@ -8,6 +8,17 @@
 export const API_BASE =
   import.meta.env.VITE_API_BASE || 'https://deepskyblue-fox-943914.hostingersite.com/api/v1';
 
+export const CLINIC_API_BASE = (
+  import.meta.env.VITE_CLINIC_API_BASE || 'https://dr-zoya-backend-2u5x.onrender.com/api/v1'
+).replace(/\/+$/, '');
+
+export const DEFAULT_CLINIC_BRANCHES = [
+  { id: '', name: 'DNA Dental Clinic MZN', code: 'MZN-DEN', city: 'Muzaffarnagar' },
+  { id: '', name: 'DNA Skin Clinic MZN', code: 'MZN-SKN', city: 'Muzaffarnagar' },
+  { id: '', name: 'DNA Dehradun', code: 'DDN-SKN', city: 'Dehradun' },
+  { id: '', name: 'DNA Dehradun Dental', code: 'DDN-DEN', city: 'Dehradun' },
+];
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 export const isValidToken = (token) => {
@@ -115,19 +126,63 @@ const request = async (method, path, body = null, authRequired = false) => {
  */
 export const fetchClinicData = () => request('GET', '/public/clinic-data');
 
-/**
- * Submit a contact inquiry / lead from the contact page.
- */
-export const submitContactInquiry = (data) =>
-  request('POST', '/public/contact-inquiry', data);
+// ─── Clinic Portal Public Booking APIs (Dr_zoya_backend) ─────────────────────
+
+const clinicRequest = async (method, path, body = null) => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 60000);
+  try {
+    const res = await fetch(`${CLINIC_API_BASE}${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    clearTimeout(timeoutId);
+    let json = {};
+    try {
+      json = await res.json();
+    } catch {
+      json = {};
+    }
+    if (!res.ok) {
+      const msg = json?.error?.message || json?.message || `Server request failed (Status ${res.status}).`;
+      throw new Error(sanitizeErrorMessage(res.status, msg));
+    }
+    return json?.data !== undefined ? json.data : json;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') {
+      throw new Error('Clinic server request timed out. Please check your connection and try again.');
+    }
+    throw err;
+  }
+};
+
+export const fetchBookingBranches = async () => {
+  try {
+    const data = await clinicRequest('GET', '/public/booking-config');
+    if (Array.isArray(data?.branches) && data.branches.length > 0) {
+      return data.branches;
+    }
+  } catch {
+    // Fallback cleanly if backend is cold-starting
+  }
+  return DEFAULT_CLINIC_BRANCHES;
+};
 
 /**
- * Submit an appointment booking from the booking modal.
- * NOTE: Backend uses the same /public/contact-inquiry endpoint for all lead types.
- * /bookings/create-order is for Razorpay Phase 2 (paid advance booking).
+ * Submit a contact inquiry / callback request directly to Clinic Admin & Front-Desk portal.
+ */
+export const submitContactInquiry = (data) =>
+  clinicRequest('POST', '/public/contact-inquiry', data);
+
+/**
+ * Submit an appointment booking request directly to Clinic Admin & Front-Desk portal
+ * (created in `pending_confirmation` status until clinic desk verifies the slot).
  */
 export const submitBookingLead = (data) =>
-  request('POST', '/public/contact-inquiry', data);
+  clinicRequest('POST', '/public/appointments', data);
 
 
 /**

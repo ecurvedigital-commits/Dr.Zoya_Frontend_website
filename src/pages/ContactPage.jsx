@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
-import { submitContactInquiry } from '../services/api';
+import { DEFAULT_CLINIC_BRANCHES, fetchBookingBranches, submitContactInquiry } from '../services/api';
 import { 
   Phone, 
   Mail, 
@@ -17,6 +17,8 @@ import {
 export const ContactPage = () => {
   const { clinicData, openBookingModal, addAppointment, showToast } = useClinic();
 
+  const [branches, setBranches] = useState(DEFAULT_CLINIC_BRANCHES);
+  const [selectedBranchKey, setSelectedBranchKey] = useState(DEFAULT_CLINIC_BRANCHES[0].code);
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -27,6 +29,23 @@ export const ContactPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchBookingBranches().then((list) => {
+      if (!active || !list?.length) return;
+      setBranches(list);
+      setSelectedBranchKey((prev) => {
+        const hit = list.find((b) => (b.id || b.code) === prev || b.code === prev);
+        return hit ? hit.id || hit.code : list[0].id || list[0].code;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedBranch = branches.find((b) => (b.id || b.code) === selectedBranchKey || b.code === selectedBranchKey) || branches[0];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,6 +74,9 @@ export const ContactPage = () => {
         name: form.name.trim(),
         phone: form.phone.trim(),
         email: form.email?.trim() || '',
+        branchId: selectedBranch?.id || undefined,
+        branchCode: selectedBranch?.code || undefined,
+        city: selectedBranch?.city || undefined,
         treatment: form.treatment,
         message: form.message
       });
@@ -308,6 +330,22 @@ export const ContactPage = () => {
                       <option>GFC Hair Regrowth</option>
                     </select>
                   </div>
+                </div>
+
+                <div>
+                  <label htmlFor="contact-branch" className="block text-xs font-semibold text-gray-700 mb-1">Preferred Clinic Centre / City</label>
+                  <select
+                    id="contact-branch"
+                    value={selectedBranchKey}
+                    onChange={e => setSelectedBranchKey(e.target.value)}
+                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs focus:ring-1 focus:ring-[#C5A059] focus:outline-none bg-white"
+                  >
+                    {branches.map((b) => (
+                      <option key={b.id || b.code} value={b.id || b.code}>
+                        {b.city ? `${b.city} — ` : ''}{b.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
